@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+
+<body style="background:#0f172a;color:white;text-align:center;font-family:sans-serif">
+
+<h2>🔐 CAPTCHA SYSTEM</h2>
+
+<div id="app"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+let a = Math.floor(Math.random()*9)+1;
+let b = Math.floor(Math.random()*9)+1;
+let ans = a + b;
+
+function show(){
+    document.getElementById("app").innerHTML = `
+        <p>${a} + ${b} = ?</p>
+        <input id="c">
+        <button onclick="check()">OK</button>
+    `;
+}
+
+function check(){
+    if(document.getElementById("c").value == ans){
+        sub();
+    } else alert("❌");
+}
+
+function sub(){
+    fetch("/check_sub", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-Telegram-InitData": tg.initData
+        }
+    })
+    .then(r=>r.json())
+    .then(d=>{
+        if(d.status){
+            sendUI();
+        } else {
+            document.getElementById("app").innerHTML = "❌ BLOCK";
+        }
+    });
+}
+
+function sendUI(){
+    document.getElementById("app").innerHTML = `
+        <input id="id" placeholder="ID kiriting">
+        <button onclick="send()">Yubor</button>
+    `;
+}
+
+function send(){
+    fetch("/send", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-Telegram-InitData": tg.initData
+        },
+        body: JSON.stringify({
+            user_id: tg.initDataUnsafe.user.id,
+            id: document.getElementById("id").value
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>alert(d.message));
+}
+
+show();
+</script>
+
+</body>
+</html>
